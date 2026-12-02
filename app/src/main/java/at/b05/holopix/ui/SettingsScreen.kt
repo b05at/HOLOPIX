@@ -601,7 +601,11 @@ private fun OverlaySection(vm: SettingsVm) {
         SwitchRow("Uhr", clock) { clock = it; p.ssShowClock = it }
         SwitchRow("Datum", date) { date = it; p.ssShowDate = it }
         SwitchRow("Bildunterschrift (Ordner & Aufnahmedatum)", st.showCaption) { vm.updateOverlayStyle(st.copy(showCaption = it)) }
-        SwitchRow("Einbrennschutz (Overlay wandert minimal)", st.shift) { vm.updateOverlayStyle(st.copy(shift = it)) }
+        Text("Einbrennschutz", color = Z.Text, fontWeight = FontWeight.Medium)
+        SwitchRow("Uhr, Datum und Wetter wandern langsam", st.shift) { vm.updateOverlayStyle(st.copy(shift = it)) }
+        SwitchRow("Seitenwechsel alle 30 Minuten (links ↔ rechts)", st.swap) { vm.updateOverlayStyle(st.copy(swap = it)) }
+        Hint("Feste helle Schrift kann sich auf Dauer ins Display einbrennen. Das Wandern ist ruckfrei und nicht zu sehen, " +
+            "die Bahn wiederholt sich erst nach Stunden; der Seitenwechsel wird weich überblendet. Die Fotos selbst wechseln ohnehin ständig.")
         Hint("Das Wetter lässt sich unten als Widget dazuschalten.")
     }
 }

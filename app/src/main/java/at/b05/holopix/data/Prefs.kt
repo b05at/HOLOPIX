@@ -84,6 +84,8 @@ class Prefs(context: Context) {
     var ssOverlaySize by I("ss_size", 1)       // 0 klein, 1 mittel, 2 groß
     var ssShowCaption by B("ss_caption", true)
     var ssPixelShift by B("ss_shift", true)
+    /** Einbrennschutz: Uhr und Infos wechseln alle 30 Minuten die Seite. */
+    var ssOverlaySwap by B("ss_swap", true)
 
     // Wetter-Widget (Open-Meteo)
     var weatherCity by S("w_city", "Oberpullendorf")

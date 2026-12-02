@@ -2,6 +2,7 @@ package at.b05.holopix.screensaver
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -58,8 +59,31 @@ import kotlinx.coroutines.delay
  * position: "bl" unten links, "bc" unten Mitte, "br" unten rechts, "tl" oben links, "tr" oben rechts,
  *           "split" = Uhr unten links, Infos unten rechts.
  * size: 0 klein, 1 mittel, 2 groß.
+ * shift: Einbrennschutz – Uhr, Datum und Wetter wandern langsam und ruckfrei über eine größere Fläche
+ *        (Bahn wiederholt sich erst nach vielen Stunden, also keine festen Positionen, die einbrennen).
+ * swap:  Einbrennschutz – alle 30 Minuten wechseln Uhr und Infos die Seite (links ↔ rechts).
  */
-data class OverlayStyle(val position: String = "bl", val size: Int = 1, val showCaption: Boolean = true, val shift: Boolean = true)
+data class OverlayStyle(
+    val position: String = "bl", val size: Int = 1, val showCaption: Boolean = true,
+    val shift: Boolean = true, val swap: Boolean = true,
+)
+
+/** Gespiegelte Position (links ↔ rechts) für den Seitenwechsel. */
+private fun mirrored(pos: String) = when (pos) {
+    "bl" -> "br"; "br" -> "bl"; "tl" -> "tr"; "tr" -> "tl"; "split" -> "split-r"; else -> pos
+}
+
+/**
+ * Wander-Bahn gegen Einbrennen: Überlagerung mehrerer langsamer Schwingungen mit "krummen" Perioden
+ * (in Sekunden) – die Bahn wiederholt sich praktisch nie. Ergebnis je Achse zwischen -1 und 1.
+ */
+private fun drift(ms: Long): Pair<Float, Float> {
+    val s = ms / 1000.0
+    fun w(period: Double, phase: Double = 0.0) = kotlin.math.sin(2 * Math.PI * s / period + phase)
+    val x = 0.6 * w(1733.0) + 0.4 * w(617.0, 1.3)
+    val y = 0.6 * w(1291.0, 0.7) + 0.4 * w(443.0, 2.1)
+    return x.toFloat() to y.toFloat()
+}
 
 /** Vollbild-Bildschirmschoner: Collage + Uhr + Infozeilen. Tippen beendet ihn. */
 @Composable
@@ -109,30 +133,56 @@ private fun androidx.compose.foundation.layout.BoxScope.Overlay(
     val scale = listOf(0.72f, 1f, 1.3f)[style.size.coerceIn(0, 2)] * (if (phone) 0.75f else 1f)
     val pad = (if (phone) 20 else 32).dp
 
-    // Pixel-Verschiebung gegen Einbrennen: jede Minute ein paar dp weiter
-    val step by produceState(0) { while (true) { delay(60_000); value = (value + 1) % 4 } }
-    val (dx, dy) = if (!style.shift) 0 to 0 else listOf(0 to 0, 6 to -4, 0 to -8, -6 to -4)[step]
+    // Einbrennschutz 1: langsames, ruckfreies Wandern (bis ca. ±28 dp quer, ±18 dp hoch – innerhalb des Rands)
+    val now by produceState(System.currentTimeMillis()) { while (true) { delay(15_000); value = System.currentTimeMillis() } }
+    val (fx, fy) = if (style.shift) drift(now) else 0f to 0f
+    val rangeX = (pad.value - 4f).coerceAtMost(28f)
+    val rangeY = (pad.value - 4f).coerceAtMost(18f)
+    val dx by animateFloatAsState(fx * rangeX, tween(14_000, easing = LinearEasing), label = "dx")
+    val dy by animateFloatAsState(fy * rangeY, tween(14_000, easing = LinearEasing), label = "dy")
 
-    val align = when (style.position) {
+    // Einbrennschutz 2: alle 30 Minuten Seitenwechsel (weich überblendet)
+    val mirror = style.swap && (now / 1_800_000L) % 2L == 1L
+    Crossfade(targetState = mirror, animationSpec = tween(2500), label = "seite", modifier = Modifier.fillMaxSize()) { m ->
+        Box(Modifier.fillMaxSize()) {
+            OverlayContent(if (m) mirrored(style.position) else style.position, phone, scale, pad, dx, dy, clock, date, info, caption)
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.OverlayContent(
+    position: String, phone: Boolean, scale: Float, pad: androidx.compose.ui.unit.Dp, dx: Float, dy: Float,
+    clock: String?, date: String?, info: List<Pair<ImageVector, String>>, caption: String?,
+) {
+
+    val align = when (position) {
         "br" -> Alignment.BottomEnd; "bc" -> Alignment.BottomCenter
         "tl" -> Alignment.TopStart; "tr" -> Alignment.TopEnd
         else -> Alignment.BottomStart
     }
-    val hAlign = when (style.position) {
+    val hAlign = when (position) {
         "br", "tr" -> Alignment.End; "bc" -> Alignment.CenterHorizontally; else -> Alignment.Start
     }
     val textAlign = when (hAlign) { Alignment.End -> TextAlign.End; Alignment.CenterHorizontally -> TextAlign.Center; else -> TextAlign.Start }
 
     val lines = info + listOfNotNull(caption?.let { Icons.Rounded.PhotoLibrary to it })
 
-    if (style.position == "split" && !phone) {
+    if (position.startsWith("split") && !phone) {
+        // geteilt: Uhr links, Infos rechts – beim Seitenwechsel ("split-r") umgekehrt
+        val right = position == "split-r"
         Row(
             Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(pad).offset(dx.dp, dy.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom,
         ) {
-            ClockBlock(clock, date, scale, Alignment.Start, TextAlign.Start)
-            InfoBlock(lines, scale, Alignment.End)
+            if (right) {
+                InfoBlock(lines, scale, Alignment.Start)
+                ClockBlock(clock, date, scale, Alignment.End, TextAlign.End)
+            } else {
+                ClockBlock(clock, date, scale, Alignment.Start, TextAlign.Start)
+                InfoBlock(lines, scale, Alignment.End)
+            }
         }
     } else {
         Column(

@@ -54,7 +54,7 @@ fun ScreensaverContent(show: SlideShow, onTick: () -> Unit, onDismiss: () -> Uni
         date = if (p.ssShowDate) now.format(DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GERMAN)) else null,
         info = info,
         status = show.status,
-        style = OverlayStyle(p.ssOverlayPos, p.ssOverlaySize, p.ssShowCaption, p.ssPixelShift),
+        style = OverlayStyle(p.ssOverlayPos, p.ssOverlaySize, p.ssShowCaption, p.ssPixelShift, p.ssOverlaySwap),
         onDismiss = onTap,
     )
     if (askPin) {

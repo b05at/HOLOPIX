@@ -248,11 +248,11 @@ class SettingsVm(app: Application) : AndroidViewModel(app) {
 
     // ---------- Overlay ----------
 
-    var overlayStyle by mutableStateOf(OverlayStyle(prefs.ssOverlayPos, prefs.ssOverlaySize, prefs.ssShowCaption, prefs.ssPixelShift))
+    var overlayStyle by mutableStateOf(OverlayStyle(prefs.ssOverlayPos, prefs.ssOverlaySize, prefs.ssShowCaption, prefs.ssPixelShift, prefs.ssOverlaySwap))
         private set
     fun updateOverlayStyle(s: OverlayStyle) {
         overlayStyle = s
-        prefs.ssOverlayPos = s.position; prefs.ssOverlaySize = s.size; prefs.ssShowCaption = s.showCaption; prefs.ssPixelShift = s.shift
+        prefs.ssOverlayPos = s.position; prefs.ssOverlaySize = s.size; prefs.ssShowCaption = s.showCaption; prefs.ssPixelShift = s.shift; prefs.ssOverlaySwap = s.swap
     }
 
     // ---------- Wetter-Widget ----------
