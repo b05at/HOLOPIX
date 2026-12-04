@@ -19,6 +19,8 @@ install -d "$T/usr/share/holopix/lib" "$T/usr/bin" "$T/usr/share/applications" \
            "$T/usr/share/doc/holopix"
 install -m 644 "$LIBDIR"/*.jar "$T/usr/share/holopix/lib/"
 install -m 755 "$HERE/holopix.sh" "$T/usr/bin/holopix"
+# Alter Startpfad (Versionen bis 1.0.27 mit eigener Java-Laufzeit): Autostart & Neustart nach Update laufen weiter
+install -d "$T/opt/holopix/bin"; ln -s /usr/bin/holopix "$T/opt/holopix/bin/HOLOPIX"
 install -m 644 "$HERE/holopix.desktop" "$T/usr/share/applications/holopix.desktop"
 install -m 644 "$ROOT/desktop/src/main/resources/holopix.png" "$T/usr/share/icons/hicolor/256x256/apps/holopix.png"
 install -m 644 "$ROOT/desktop/icon.png" "$T/usr/share/icons/hicolor/512x512/apps/holopix.png"
@@ -92,6 +94,7 @@ gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || :
 
 %files
 /usr/bin/holopix
+/opt/holopix
 /usr/share/holopix
 /usr/share/applications/holopix.desktop
 /usr/share/icons/hicolor/256x256/apps/holopix.png
