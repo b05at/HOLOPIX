@@ -1,5 +1,3 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-
 /*
  * HOLOPIX für Linux (.deb und .rpm) – Compose for Desktop.
  * Collage-Algorithmus, Zeitplan, Ordner-Ausnahmen, Wetter, Bildschirmschoner-Darstellung und PIN-Feld
@@ -56,26 +54,18 @@ dependencies {
     implementation("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
 }
 
+// Für `./gradlew :desktop:run` beim Entwickeln
 compose.desktop {
     application {
         mainClass = "at.b05.holopix.desktop.MainKt"
         jvmArgs += listOf("-Dfile.encoding=UTF-8")
-        nativeDistributions {
-            targetFormats(TargetFormat.Deb, TargetFormat.Rpm)
-            packageName = "HOLOPIX"
-            packageVersion = appVersion
-            description = "Foto-Collage als Bildschirmschoner"
-            vendor = "b05at"
-            includeAllModules = true
-            linux {
-                packageName = "holopix"
-                iconFile.set(project.file("icon.png"))
-                shortcut = true
-                menuGroup = "Graphics"
-                appCategory = "Graphics"
-                debMaintainer = "b05at@users.noreply.github.com"
-                rpmLicenseType = "Proprietary"
-            }
-        }
     }
+}
+
+// Alle .jar-Dateien für die Linux-Pakete (packaging/build-linux.sh).
+// Die Pakete bringen keine eigene Java-Laufzeit mit, sondern nutzen die der Distribution.
+val linuxLib by tasks.registering(Sync::class) {
+    from(tasks.named("jar"))
+    from(configurations.named("runtimeClasspath"))
+    into(layout.buildDirectory.dir("linux/lib"))
 }

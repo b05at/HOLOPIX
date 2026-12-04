@@ -31,12 +31,28 @@ Farben farbenblind-freundlich (kein Rot, Hinweise in Orange).
 GitHub Actions (`.github/workflows/release.yml`) baut bei jedem Push auf `main` eine signierte APK und veröffentlicht sie als Release `v1.0.<Lauf>`. Signiert wird immer mit `keystore/holopix.jks` (oder eigenem Schlüssel über die Secrets `HOLOPIX_KEYSTORE_*`), damit In-App-Updates funktionieren.
 
 ## HOLOPIX für Linux (.deb / .rpm)
-Jedes Release enthält neben der APK auch (für 64-Bit-PCs, x86_64) `HOLOPIX-<Version>-linux-amd64.deb` (Debian, Ubuntu, Mint …) und `HOLOPIX-<Version>-linux-x86_64.rpm` (Fedora, openSUSE …), mit eigener Java-Laufzeit – keine weiteren Pakete nötig.
+Jedes Release enthält neben der APK auch (für 64-Bit-PCs, x86_64) `HOLOPIX-<Version>-linux-amd64.deb` (Debian, Ubuntu, Mint …) und `HOLOPIX-<Version>-linux-x86_64.rpm` (Fedora, openSUSE …).
 
 ```
 sudo apt install ./HOLOPIX-1.0.x-linux-amd64.deb      # Debian/Ubuntu
 sudo dnf install ./HOLOPIX-1.0.x-linux-x86_64.rpm     # Fedora
 ```
+
+### Abhängigkeiten
+HOLOPIX bringt **keine eigene Java-Laufzeit** mit, sondern verwendet die der Distribution. Sicherheitsupdates für Java kommen damit ganz normal über `apt upgrade` / `dnf upgrade` – HOLOPIX muss dafür nicht neu gebaut werden.
+
+| | Debian / Ubuntu / Mint (.deb) | Fedora / RHEL (.rpm) |
+|---|---|---|
+| **Pflicht:** Java 17 oder neuer, mit Grafik (nicht `-headless`) | `default-jre` (oder `openjdk-17-jre`, `openjdk-21-jre`, `openjdk-25-jre`) | `java-21-openjdk` (oder `java-17-openjdk`, `java-25-openjdk`, `java-latest-openjdk`) |
+| Empfohlen: Leerlauf-Erkennung unter X11 | `xprintidle` | `xprintidle` |
+| Empfohlen: GNOME-Leerlauf/Wecken (`gdbus`) | `libglib2.0-bin` | `glib2` (meist schon installiert) |
+| Optional: Ordnerauswahl im Systemdialog | `zenity` (GNOME) bzw. `kdialog` (KDE) | `zenity` bzw. `kdialog` |
+
+`apt` und `dnf` installieren die Pflicht-Abhängigkeit automatisch mit. **openSUSE:** dort heißen die Pakete `java-21-openjdk` usw. ebenfalls, bei Bedarf mit `sudo zypper install java-21-openjdk` vorher installieren und das .rpm dann mit `sudo zypper install --allow-unsigned-rpm ./HOLOPIX-….rpm`.
+
+Welche Java-Installation verwendet wird: `HOLOPIX_JAVA` (Pfad zu `java`), sonst `JAVA_HOME`, sonst die neueste unter `/usr/lib/jvm`, sonst `java` im Pfad. Findet der Starter kein passendes Java, meldet er das mit einem Hinweis, welches Paket fehlt. Programmdateien liegen in `/usr/share/holopix`, der Starter ist `/usr/bin/holopix`.
+
+**Wayland:** Läuft über XWayland. Unter GNOME und KDE funktionieren Leerlauf-Erkennung und Bildschirmschoner; auf wlroots-Desktops (Sway, Hyprland …) gibt es keine Leerlauf-Schnittstelle, dort reagiert HOLOPIX nur auf Mausbewegung. `xset` (Display wecken) wirkt unter Wayland nicht, GNOME/KDE werden stattdessen über D-Bus geweckt.
 
 Gebaut mit Compose for Desktop aus **demselben Code** wie die Android-App (Collage-Algorithmus, Zeitplan, Ordner-Ausnahmen, Wetter, Bildschirmschoner-Darstellung, PIN-Feld – siehe `desktop/build.gradle.kts`).
 

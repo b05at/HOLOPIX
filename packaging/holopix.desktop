@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=HOLOPIX
+Comment=Foto-Collage als Bildschirmschoner
+Exec=/usr/bin/holopix
+Icon=holopix
+Terminal=false
+Categories=Graphics;
+StartupWMClass=at-b05-holopix-desktop-MainKt

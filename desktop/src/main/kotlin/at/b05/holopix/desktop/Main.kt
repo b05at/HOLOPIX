@@ -68,7 +68,9 @@ fun main(args: Array<String>) {
 
     val p = Desk.prefs
     val firstRun = !p.firstRunDone
-    if (firstRun) { p.firstRunDone = true; if (p.autostart) Autostart.set(true) }
+    if (firstRun) p.firstRunDone = true
+    // Erster Start: Autostart anlegen; sonst alte Einträge (/opt/holopix/bin/HOLOPIX) auf den aktuellen Starter umschreiben
+    if ((firstRun && p.autostart) || Autostart.enabled) Autostart.set(true)
     applyTheme()
     Desk.settingsVisible = cmd == "settings" || firstRun
     Desk.start()

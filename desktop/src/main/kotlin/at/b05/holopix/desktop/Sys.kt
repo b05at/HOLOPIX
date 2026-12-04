@@ -184,7 +184,7 @@ object Power {
 /** Beim Anmelden automatisch starten (~/.config/autostart/holopix.desktop). */
 object Autostart {
     private val file get() = File(System.getProperty("user.home"), ".config/autostart/holopix.desktop")
-    val launcher: String get() = System.getProperty("jpackage.app-path") ?: "/opt/holopix/bin/HOLOPIX"
+    val launcher: String get() = System.getProperty("holopix.launcher") ?: System.getProperty("jpackage.app-path") ?: "/usr/bin/holopix"
     val enabled: Boolean get() = file.exists()
 
     fun set(on: Boolean) {
@@ -198,7 +198,7 @@ object Autostart {
                     Name=HOLOPIX
                     Comment=Foto-Collage als Bildschirmschoner
                     Exec="$launcher" --autostart
-                    Icon=${File(launcher).parentFile?.parentFile?.let { File(it, "lib/HOLOPIX.png") }?.takeIf { it.exists() }?.absolutePath ?: "holopix"}
+                    Icon=holopix
                     Terminal=false
                     X-GNOME-Autostart-enabled=true
                     """.trimIndent() + "\n"
