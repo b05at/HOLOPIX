@@ -81,7 +81,7 @@ jobs:
         run: echo "VERSION_NAME=1.0.${{ github.run_number }}" >> $GITHUB_ENV
 
       - name: Werkzeuge für Pakete
-        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
+        run: sudo apt-get update && sudo apt-get install -y rpm
 
       - name: Linux-Pakete bauen (.deb, .rpm)
         run: |
@@ -91,7 +91,8 @@ jobs:
       - name: Pakete umbenennen
         run: |
           mkdir -p dist
-          cp desktop/build/compose/binaries/main/deb/*.deb "dist/HOLOPIX-${VERSION_NAME}-linux-amd64.deb"
+          # .deb portabler machen (ältere Distributionen, robuster Startmenü-Eintrag)
+          sh packaging/fix-deb.sh desktop/build/compose/binaries/main/deb/*.deb "dist/HOLOPIX-${VERSION_NAME}-linux-amd64.deb"
           cp desktop/build/compose/binaries/main/rpm/*.rpm "dist/HOLOPIX-${VERSION_NAME}-linux-x86_64.rpm"
           ls -la dist
 

@@ -31,7 +31,7 @@ Farben farbenblind-freundlich (kein Rot, Hinweise in Orange).
 GitHub Actions (`.github/workflows/release.yml`) baut bei jedem Push auf `main` eine signierte APK und veröffentlicht sie als Release `v1.0.<Lauf>`. Signiert wird immer mit `keystore/holopix.jks` (oder eigenem Schlüssel über die Secrets `HOLOPIX_KEYSTORE_*`), damit In-App-Updates funktionieren.
 
 ## HOLOPIX für Linux (.deb / .rpm)
-Jedes Release enthält neben der APK auch `HOLOPIX-<Version>-linux-amd64.deb` (Debian, Ubuntu, Mint …) und `HOLOPIX-<Version>-linux-x86_64.rpm` (Fedora, openSUSE …), mit eigener Java-Laufzeit – keine weiteren Pakete nötig.
+Jedes Release enthält neben der APK auch (für 64-Bit-PCs, x86_64) `HOLOPIX-<Version>-linux-amd64.deb` (Debian, Ubuntu, Mint …) und `HOLOPIX-<Version>-linux-x86_64.rpm` (Fedora, openSUSE …), mit eigener Java-Laufzeit – keine weiteren Pakete nötig.
 
 ```
 sudo apt install ./HOLOPIX-1.0.x-linux-amd64.deb      # Debian/Ubuntu
