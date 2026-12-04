@@ -222,7 +222,7 @@ object Vision {
 
 /**
  * Merkt sich die Analyse je Foto (Datei im Cache-Ordner), damit jedes Foto nur einmal analysiert wird.
- * Schlüssel = Adresse + Bildgröße (ändert sich ein Foto, wird es neu analysiert).
+ * Schlüssel = Adresse + Seitenverhältnis (gleich für jede Ladegröße; ändert sich das Format, wird neu analysiert).
  */
 object VisionCache {
     private const val VERSION = "v1"
@@ -231,7 +231,7 @@ object VisionCache {
     private var map: LinkedHashMap<String, Insight?>? = null
     private var lines = 0
 
-    private fun key(url: String, w: Int, h: Int) = "$VERSION|$w×$h|$url"
+    private fun key(url: String, w: Int, h: Int) = "$VERSION|${w * 100 / h.coerceAtLeast(1)}|$url"
 
     @Synchronized private fun load(): LinkedHashMap<String, Insight?> {
         map?.let { return it }
