@@ -1,14 +1,5 @@
 package at.b05.holopix.data
 
-/** Eine Fotoquelle für den Bildschirmschoner (SMB-Freigabe, lokale Ordner). */
-interface PhotoSource {
-    suspend fun listPhotos(maxFiles: Int = 20000, maxDepth: Int = 8, onBatch: (List<Photo>) -> Unit = {}): List<Photo>
-    suspend fun probeAspect(photo: Photo): Double?
-    suspend fun load(photo: Photo, maxEdge: Int, onProgress: ((Long, Long) -> Unit)? = null): LoadedPhoto?
-    fun loadCachedIndex(): List<Photo>
-    val cacheAgeMs: Long
-    var lastError: String?
-}
 
 /**
  * Fotos aus lokalen Ordnern des Tablets (z. B. Kamera, Galerie-Alben, Download), ausgewählt über die

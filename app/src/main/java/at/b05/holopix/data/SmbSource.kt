@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.exifinterface.media.ExifInterface
 import jcifs.CIFSContext
 import jcifs.config.PropertyConfiguration
@@ -32,6 +33,11 @@ data class LoadedPhoto(
     val focusX: Float = 0.5f, val focusY: Float = 0.42f, val faces: FaceBox? = null,
 ) {
     val aspect: Float get() = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1)
+    /** Für die Anzeige (gemeinsamer Bildschirmschoner-Code). */
+    val image: androidx.compose.ui.graphics.ImageBitmap by lazy { bitmap.asImageBitmap() }
+    /** Miniatur für den unscharfen Hintergrund. */
+    fun tiny(): androidx.compose.ui.graphics.ImageBitmap =
+        Bitmap.createScaledBitmap(bitmap, 24, (24 / aspect).toInt().coerceAtLeast(1), true).asImageBitmap()
 }
 
 /** Ein Schritt im Verbindungstest. ok = null → läuft gerade. */

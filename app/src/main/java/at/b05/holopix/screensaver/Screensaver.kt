@@ -39,11 +39,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Shadow
@@ -97,7 +95,7 @@ fun ScreensaverView(
     onDismiss: () -> Unit,
 ) {
     val top = style.position.startsWith("t")
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(Color(0xFF0B1220))
@@ -109,7 +107,7 @@ fun ScreensaverView(
             Crossfade(targetState = slide, animationSpec = tween(1600), label = "collage") { s -> CollageView(s) }
         }
         val captionLine = if (style.showCaption) slide?.caption else null
-        Overlay(style, clock, date, info, captionLine)
+        Overlay(style, clock, date, info, captionLine, phone = maxWidth < 600.dp)
 
         if (status != null) {
             Text(
@@ -128,8 +126,8 @@ private fun androidx.compose.foundation.layout.BoxScope.Overlay(
     date: String?,
     info: List<Pair<ImageVector, String>>,
     caption: String?,
+    phone: Boolean,
 ) {
-    val phone = LocalConfiguration.current.screenWidthDp < 600
     val scale = listOf(0.72f, 1f, 1.3f)[style.size.coerceIn(0, 2)] * (if (phone) 0.75f else 1f)
     val pad = (if (phone) 20 else 32).dp
 
@@ -258,12 +256,8 @@ private fun NodeView(node: CNode, images: Map<String, LoadedPhoto>, order: Map<S
  */
 @Composable
 private fun Tile(photo: LoadedPhoto, modifier: Modifier, fit: Boolean, index: Int) {
-    val img = remember(photo) { photo.bitmap.asImageBitmap() }
-    val blurred = remember(photo, fit) {
-        if (!fit) null else android.graphics.Bitmap.createScaledBitmap(
-            photo.bitmap, 24, (24 / photo.aspect).toInt().coerceAtLeast(1), true,
-        ).asImageBitmap()
-    }
+    val img = photo.image
+    val blurred = remember(photo, fit) { if (!fit) null else photo.tiny() }
     val zoom = remember(photo) { Animatable(1f) }
     val alpha = remember(photo) { Animatable(0f) }
     LaunchedEffect(photo) {

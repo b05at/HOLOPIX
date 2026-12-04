@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "HOLOPIX"
 include(":app")
+include(":desktop")

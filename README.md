@@ -29,3 +29,24 @@ Farben farbenblind-freundlich (kein Rot, Hinweise in Orange).
 
 ## Build & Release
 GitHub Actions (`.github/workflows/release.yml`) baut bei jedem Push auf `main` eine signierte APK und veröffentlicht sie als Release `v1.0.<Lauf>`. Signiert wird immer mit `keystore/holopix.jks` (oder eigenem Schlüssel über die Secrets `HOLOPIX_KEYSTORE_*`), damit In-App-Updates funktionieren.
+
+## HOLOPIX für Linux (.deb / .rpm)
+Jedes Release enthält neben der APK auch `HOLOPIX-<Version>-linux-amd64.deb` (Debian, Ubuntu, Mint …) und `HOLOPIX-<Version>-linux-x86_64.rpm` (Fedora, openSUSE …), mit eigener Java-Laufzeit – keine weiteren Pakete nötig.
+
+```
+sudo apt install ./HOLOPIX-1.0.x-linux-amd64.deb      # Debian/Ubuntu
+sudo dnf install ./HOLOPIX-1.0.x-linux-x86_64.rpm     # Fedora
+```
+
+Gebaut mit Compose for Desktop aus **demselben Code** wie die Android-App (Collage-Algorithmus, Zeitplan, Ordner-Ausnahmen, Wetter, Bildschirmschoner-Darstellung, PIN-Feld – siehe `desktop/build.gradle.kts`).
+
+| Funktion | Unter Linux |
+|---|---|
+| Hintergrund & Start | Läuft nach dem Anmelden im Hintergrund (Autostart abschaltbar), Symbol in der Leiste (wo unterstützt), Einstellungen über das Startmenü. Startet nach X Minuten ohne Tastatur/Maus den Bildschirmschoner – auf allen Bildschirmen, jeweils mit eigener Collage. Maus bewegen, klicken oder Taste beendet ihn. |
+| Leerlauf-Erkennung | GNOME (Wayland/X11) über Mutter, X11 über `xprintidle`, KDE & andere über `org.freedesktop.ScreenSaver`; Notlösung: nur Mausbewegung. |
+| Fotoquellen | Ordner am Rechner (auch eingebundene Netzlaufwerke) und SMB-Freigabe mit Verbindungstest; JPEG, PNG, WebP, BMP, GIF mit EXIF-Drehung. HEIC kann Java nicht lesen. Ordner ausschließen wie auf Android. |
+| Collage & Overlay | Gleicher Algorithmus und gleiche Darstellung wie auf dem Tablet; Uhr, Datum, Bildunterschrift, Wetter-Widget, Einbrennschutz. Keine Gesichtserkennung (Ausschnitt leicht oberhalb der Mitte). |
+| Display-Zeitplan | Zeiträume je Wochentag inkl. „nur Display“; zu Beginn weckt HOLOPIX das Display (xset/GNOME/KDE) und startet den Bildschirmschoner, im Zeitraum wird die Bildschirmsperre des Systems verhindert (gnome-session-inhibit, kde-inhibit oder systemd-inhibit), außerhalb schaltet das System nach seinem Zeitlimit ab. Optional Sperre aufheben beim Wecken (`loginctl unlock-session`). Der Rechner muss laufen (kein Ruhezustand). |
+| Besucher- & Kiosk-Modus | Wie auf Android, inkl. 4× klicken + PIN zum Beenden. Kiosk ist unter Linux kein Sicherheitsschutz (andere Tastenkürzer des Desktops bleiben möglich). |
+| Weitere Optionen | Nicht starten, während Musik/Video läuft (MPRIS), nur am Netzteil (Laptop), hell/dunkel. |
+| Updates | Prüft die Releases, lädt das passende Paket und installiert es nach Passwortabfrage (pkexec), danach Neustart. |
