@@ -651,7 +651,17 @@ private fun FlowSection() {
             onMinus = { maxPhotos = if (maxPhotos == 0) 6 else (maxPhotos - 1).coerceAtLeast(1); p.collageMaxPhotos = maxPhotos },
             onPlus = { maxPhotos = if (maxPhotos == 0 || maxPhotos >= 7) 0 else maxPhotos + 1; p.collageMaxPhotos = maxPhotos })
         Hint("Gleicher Collage-Algorithmus wie auf dem Tablet: Fotos aus demselben Ordner, wechselnde Anordnungen, kein Ordner zweimal " +
-            "hintereinander, keine Serienbilder nebeneinander. Eine Gesichtserkennung gibt es unter Linux nicht – der Ausschnitt liegt leicht oberhalb der Mitte.")
+            "hintereinander, keine Serienbilder nebeneinander.")
+        var smart by remember { mutableStateOf(p.smartCrop) }
+        SwitchRow("Motiverkennung mit lokaler KI", smart) { smart = it; p.smartCrop = it }
+        Hint(
+            if (smart) "Zwei kleine KI-Modelle laufen direkt auf diesem Rechner (offline, nichts verlässt das Gerät): " +
+                "YuNet findet Gesichter, U²-Net erkennt das Hauptmotiv (Menschen, Tiere, Gegenstände). Die Anordnung wird so gewählt, " +
+                "dass Gesichter und Motiv ganz zu sehen sind; Ausschnitt und Zoom liegen darauf. Jedes Foto wird nur einmal analysiert " +
+                "(bisher ${remember { at.b05.holopix.data.VisionCache.size() }})." +
+                (at.b05.holopix.data.Vision.error?.let { " Hinweis: KI nicht verfügbar ($it)." } ?: "")
+            else "Aus: Ausschnitt leicht oberhalb der Mitte, keine Gesichts- und Motiverkennung."
+        )
     }
 }
 

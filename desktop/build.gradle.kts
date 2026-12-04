@@ -15,7 +15,7 @@ val appVersion: String = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank()
 val sharedFiles = listOf(
     "data/Photo.kt", "data/Folders.kt", "data/Http.kt", "data/WeatherApi.kt", "data/PhotoSourceApi.kt",
     "screensaver/CollageLayout.kt", "screensaver/CollageEngine.kt", "screensaver/Screensaver.kt", "screensaver/Widgets.kt",
-    "display/ScheduleModel.kt", "ui/PinPad.kt", "ui/Theme.kt",
+    "data/Vision.kt", "display/ScheduleModel.kt", "ui/PinPad.kt", "ui/Theme.kt",
 )
 
 val syncShared by tasks.registering(Sync::class) {
@@ -39,6 +39,13 @@ kotlin {
 }
 sourceSets["main"].resources.srcDir(genVersion)
 
+// KI-Modelle (YuNet, U²-Net-p) aus der Android-App mitnehmen → Ressourcen unter models/
+val syncModels by tasks.registering(Sync::class) {
+    from(rootProject.file("app/src/main/assets/models"))
+    into(layout.buildDirectory.dir("model-res/models"))
+}
+sourceSets["main"].resources.srcDir(files(layout.buildDirectory.dir("model-res")).builtBy(syncModels))
+
 tasks.named("compileKotlin") { dependsOn(syncShared) }
 
 dependencies {
@@ -52,6 +59,8 @@ dependencies {
     implementation("com.drewnoakes:metadata-extractor:2.19.0")
     implementation("com.twelvemonkeys.imageio:imageio-jpeg:3.12.0")
     implementation("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
+    // Lokale KI (Gesichter & Hauptmotiv)
+    implementation("com.microsoft.onnxruntime:onnxruntime:1.20.0")
 }
 
 // Für `./gradlew :desktop:run` beim Entwickeln
@@ -64,8 +73,19 @@ compose.desktop {
 
 // Alle .jar-Dateien für die Linux-Pakete (packaging/build-linux.sh).
 // Die Pakete bringen keine eigene Java-Laufzeit mit, sondern nutzen die der Distribution.
+// ONNX Runtime ohne die Windows-/macOS-/ARM-Bibliotheken (spart ~40 MB)
+val ortLinux by tasks.registering(Jar::class) {
+    archiveFileName.set("onnxruntime-linux-x64.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("ort"))
+    from({ configurations.getByName("runtimeClasspath").filter { it.name.startsWith("onnxruntime-") }.map { zipTree(it) } }) {
+        exclude("ai/onnxruntime/native/win-*/**", "ai/onnxruntime/native/osx-*/**", "ai/onnxruntime/native/linux-aarch64/**")
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 val linuxLib by tasks.registering(Sync::class) {
     from(tasks.named("jar"))
-    from(configurations.named("runtimeClasspath"))
+    from(configurations.named("runtimeClasspath")) { exclude("onnxruntime-*.jar") }
+    from(ortLinux)
     into(layout.buildDirectory.dir("linux/lib"))
 }

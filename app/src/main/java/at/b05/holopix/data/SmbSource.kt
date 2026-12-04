@@ -31,6 +31,7 @@ import java.util.Properties
 data class LoadedPhoto(
     val photo: Photo, val bitmap: Bitmap,
     val focusX: Float = 0.5f, val focusY: Float = 0.42f, val faces: FaceBox? = null,
+    val subject: FaceBox? = null,
 ) {
     val aspect: Float get() = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1)
     /** Für die Anzeige (gemeinsamer Bildschirmschoner-Code). */
@@ -59,6 +60,15 @@ class SmbSource(private val context: Context, private val prefs: Prefs) : PhotoS
     private var cachedCtx: CIFSContext? = null
     private var ctxKey = ""
     private val cacheFile get() = File(context.filesDir, "smb_index.json")
+
+    init {
+        // Lokale KI: Modelle aus den Assets, Ergebnisse je Foto im App-Speicher
+        if (Vision.loadModel == null) {
+            val app = context.applicationContext
+            Vision.loadModel = { name -> app.assets.open("models/$name").use { it.readBytes() } }
+            VisionCache.file = File(app.noBackupFilesDir, "vision_cache.tsv")
+        }
+    }
 
     companion object {
         /**
@@ -363,6 +373,18 @@ class SmbSource(private val context: Context, private val prefs: Prefs) : PhotoS
             if (rotated != bmp) bmp.recycle()
             bmp = rotated
         }
+        if (prefs.smartCrop) {
+            val b = bmp
+            val ins = Vision.cached(photo.url, b.width, b.height) { w, h ->
+                val s = Bitmap.createScaledBitmap(b, w, h, true)
+                val px = IntArray(w * h)
+                s.getPixels(px, 0, w, 0, 0, w, h)
+                if (s != b) s.recycle()
+                px
+            }
+            if (ins != null) return LoadedPhoto(photo, bmp, ins.focusX, ins.focusY, ins.faces, ins.subject)
+        }
+        // Ohne KI (ausgeschaltet oder nicht verfügbar): einfache Gesichtserkennung von Android
         val faces = findFaces(bmp)
         return LoadedPhoto(photo, bmp, faces?.cx ?: 0.5f, faces?.cy ?: 0.42f, faces)
     }

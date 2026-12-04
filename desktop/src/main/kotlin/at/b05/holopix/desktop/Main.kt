@@ -67,6 +67,9 @@ fun main(args: Array<String>) {
     if (!SingleInstance.acquire(cmd)) return
 
     val p = Desk.prefs
+    // Lokale KI: Modelle aus dem Programm, Ergebnisse je Foto im Cache-Ordner
+    at.b05.holopix.data.Vision.loadModel = { name -> Thread.currentThread().contextClassLoader.getResourceAsStream("models/$name")?.use { it.readBytes() } }
+    at.b05.holopix.data.VisionCache.file = java.io.File(Dirs.cache, "vision_cache.tsv")
     val firstRun = !p.firstRunDone
     if (firstRun) p.firstRunDone = true
     // Erster Start: Autostart anlegen; sonst alte Einträge (/opt/holopix/bin/HOLOPIX) auf den aktuellen Starter umschreiben

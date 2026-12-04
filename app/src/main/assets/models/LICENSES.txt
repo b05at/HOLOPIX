@@ -1,0 +1,12 @@
+HOLOPIX – lokale KI-Modelle (laufen vollständig offline auf dem Gerät)
+
+yunet.onnx  – YuNet Gesichtserkennung (yunet_n_dynamic)
+              https://github.com/ShiqiYu/libfacedetection.train
+              BSD 3-Clause License, Copyright (c) 2022-2026, Shiqi Yu
+
+u2netp.onnx – U²-Net (kleine Variante u2netp), Salienz / Hauptmotiv
+              https://github.com/xuebinqin/U-2-Net (Apache License 2.0)
+              ONNX-Export: https://github.com/danielgatis/rembg
+              Qin et al., "U²-Net: Going Deeper with Nested U-Structure for Salient Object Detection", Pattern Recognition 2020
+
+Laufzeit: ONNX Runtime (MIT License), https://github.com/microsoft/onnxruntime

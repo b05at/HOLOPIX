@@ -247,8 +247,8 @@ class CollageEngine(
         if (images.isEmpty()) return@coroutineScope null
 
         // 2. Durchgang mit den geladenen Fotos: echte Formate und Gesichter sind jetzt bekannt
-        val known = leaves.mapNotNull { l -> images[l.photo.url]?.let { CLeaf(l.photo, it.aspect.toDouble(), it.faces) } }
-        if (known.size < leaves.size || known.any { it.faces != null }) {
+        val known = leaves.mapNotNull { l -> images[l.photo.url]?.let { CLeaf(l.photo, it.aspect.toDouble(), it.faces, it.subject) } }
+        if (known.size < leaves.size || known.any { it.faces != null || it.subject != null }) {
             val main = known.firstOrNull { it.photo.url == anchor.url } ?: known.first()
             best = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 CollageLayout.best(main, known.filter { it !== main }, screen, maxOthers = known.size - 1, recent = recent, preferredCount = known.size)
@@ -261,7 +261,8 @@ class CollageEngine(
         // Ein einzelnes Foto, bei dem das Zuschneiden Gesichter kosten würde, lieber ganz zeigen
         val single = best as? CLeaf
         val fit = CollageLayout.usesFit(best, screen.aspect) ||
-            (single?.faces != null && CollageLayout.faceCut(single.aspect, screen.aspect, single.faces) > 0.08)
+            (single?.faces != null && CollageLayout.faceCut(single.aspect, screen.aspect, single.faces) > 0.08) ||
+            (single?.subject != null && CollageLayout.faceCut(single.aspect, screen.aspect, single.subject) > 0.25)
         synchronized(recentLayouts) { recentLayouts.add(0, CollageLayout.signature(best)); while (recentLayouts.size > 3) recentLayouts.removeAt(recentLayouts.size - 1) }
         Slide(best, images, captionFor(anchor), fit)
     }

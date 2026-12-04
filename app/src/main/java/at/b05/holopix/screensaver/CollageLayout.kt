@@ -19,8 +19,11 @@ sealed class CNode {
     abstract val leaves: List<CLeaf>
 }
 
-/** faces = Bereich der Gesichter, sobald das Foto geladen wurde (vorher unbekannt = null). */
-class CLeaf(val photo: Photo, aspect: Double, val faces: FaceBox? = null) : CNode() {
+/**
+ * faces = Bereich der Gesichter, subject = Hauptmotiv (lokale KI) – beides erst bekannt,
+ * sobald das Foto geladen wurde (vorher null).
+ */
+class CLeaf(val photo: Photo, aspect: Double, val faces: FaceBox? = null, val subject: FaceBox? = null) : CNode() {
     override val aspect: Double = aspect.coerceIn(0.2, 5.0)
     override val leaves get() = listOf(this)
 }
@@ -282,6 +285,7 @@ object CollageLayout {
                 c += (area / total) * (-ln(vis) - CROP_FREE).coerceAtLeast(0.0) * 4.0     // Beschnitt (kleiner zählt nicht)
                 if (vis < 0.70) c += (0.70 - vis) * 2.5                                   // kein Foto stark beschneiden
                 t.leaf.faces?.let { c += faceCut(a, r, it) * 3.0 }                        // Gesichter bleiben ganz
+                t.leaf.subject?.let { c += faceCut(a, r, it) * 1.2 }                      // Hauptmotiv möglichst ganz
             }
             val short = minOf(t.w, t.h)
             if (short < screen.minTileDp) c += (screen.minTileDp - short) / screen.minTileDp * 2.0 // Briefmarken

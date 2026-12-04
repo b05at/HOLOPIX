@@ -74,7 +74,16 @@ object Images {
         img = orient(img, orientation(bytes))
         val tw = 24
         val tiny = scale(img, tw, (tw * img.height / img.width.coerceAtLeast(1)).coerceAtLeast(1))
-        return LoadedPhoto(photo, img.toComposeImageBitmap(), tiny.toComposeImageBitmap())
+        val ins = if (Desk.prefs.smartCrop) {
+            val src = img
+            at.b05.holopix.data.Vision.cached(photo.url, src.width, src.height) { w, h ->
+                scale(src, w, h).getRGB(0, 0, w, h, null, 0, w)
+            }
+        } else null
+        return LoadedPhoto(
+            photo, img.toComposeImageBitmap(), tiny.toComposeImageBitmap(),
+            ins?.focusX ?: 0.5f, ins?.focusY ?: 0.42f, ins?.faces, ins?.subject,
+        )
     }
 
     private fun scaleToFit(src: BufferedImage, maxEdge: Int): BufferedImage {

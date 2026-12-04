@@ -94,6 +94,8 @@ class Prefs {
     var ssOverlayPos by S("ss_pos", "split")
     var ssOverlaySize by I("ss_size", 1)
     var ssShowCaption by B("ss_caption", true)
+    /** Lokale KI erkennt Gesichter und Hauptmotiv für Anordnung, Ausschnitt und Zoom. */
+    var smartCrop by B("smart_crop", true)
     var ssPixelShift by B("ss_shift", true)
     var ssOverlaySwap by B("ss_swap", true)
 

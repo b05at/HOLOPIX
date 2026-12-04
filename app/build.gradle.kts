@@ -19,6 +19,8 @@ android {
         versionCode = holoVersionCode
         versionName = holoVersionName
         buildConfigField("String", "UPDATE_REPO", "\"b05at/HOLOPIX\"")
+        // Lokale KI (ONNX Runtime): nur ARM-Tablets/-Handys – hält die APK klein
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -55,6 +57,7 @@ android {
     }
 
     packaging {
+        jniLibs { useLegacyPackaging = true } // native Bibliotheken komprimiert → kleinere APK
         resources {
             excludes += setOf(
                 "/META-INF/{AL2.0,LGPL2.1}",
@@ -95,5 +98,8 @@ dependencies {
 
     // SMB für die Foto-Collage
     implementation("eu.agno3.jcifs:jcifs-ng:2.1.10")
+
+    // Lokale KI: Gesichter (YuNet) und Hauptmotiv (U²-Net-p), offline
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 
 }

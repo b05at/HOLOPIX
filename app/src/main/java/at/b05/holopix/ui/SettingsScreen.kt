@@ -159,9 +159,18 @@ fun SettingsScreen(vm: SettingsVm) {
                     )
                     Hint("Smarte Collage passend zu diesem Bildschirm (${scr.widthPx}×${scr.heightPx} px, ${scr.widthDp.toInt()}×${scr.heightDp.toInt()} dp): " +
                         "Fotos aus demselben Ordner, mal ein großes Einzelfoto, mal mehrere – die Anordnung wechselt jedes Mal, und kein Ordner " +
-                        "kommt zweimal hintereinander. Gesichter werden erkannt: Die Anordnung wird so gewählt, dass niemand abgeschnitten wird, " +
-                        "Ausschnitt und Zoom liegen auf den Gesichtern. Keine Kachel kleiner als ${scr.minTileDp.toInt()} dp, Serienbilder kommen " +
+                        "kommt zweimal hintereinander. Keine Kachel kleiner als ${scr.minTileDp.toInt()} dp, Serienbilder kommen " +
                         "nicht nebeneinander. Passt ein Foto gar nicht, wird es ganz mit unscharfem Rand gezeigt.")
+                    var smart by remember { mutableStateOf(p.smartCrop) }
+                    SwitchRow("Motiverkennung mit lokaler KI", smart) { smart = it; p.smartCrop = it }
+                    Hint(
+                        if (smart) "Zwei kleine KI-Modelle laufen direkt auf dem Tablet (offline, nichts verlässt das Gerät): " +
+                            "YuNet findet Gesichter – auch seitlich, klein oder mit Brille –, U²-Net erkennt das Hauptmotiv (Menschen, Tiere, " +
+                            "Gegenstände). Die Anordnung wird so gewählt, dass Gesichter und Motiv ganz zu sehen sind; Ausschnitt und Zoom liegen darauf. " +
+                            "Jedes Foto wird nur einmal analysiert (bisher ${remember { at.b05.holopix.data.VisionCache.size() }})." +
+                            (at.b05.holopix.data.Vision.error?.let { " Hinweis: KI nicht verfügbar ($it) – es wird die einfache Gesichtserkennung verwendet." } ?: "")
+                        else "Aus: einfache Gesichtserkennung von Android (nur frontale Gesichter), kein Hauptmotiv."
+                    )
                 }
                 OverlaySection(vm)
                 WeatherSection(vm)
