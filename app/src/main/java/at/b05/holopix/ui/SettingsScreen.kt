@@ -159,8 +159,8 @@ fun SettingsScreen(vm: SettingsVm) {
                     )
                     Hint("Smarte Collage passend zu diesem Bildschirm (${scr.widthPx}×${scr.heightPx} px, ${scr.widthDp.toInt()}×${scr.heightDp.toInt()} dp): " +
                         "Fotos aus demselben Ordner, mal ein großes Einzelfoto, mal mehrere – die Anordnung wechselt jedes Mal, und kein Ordner " +
-                        "kommt zweimal hintereinander. Keine Kachel kleiner als ${scr.minTileDp.toInt()} dp, Serienbilder kommen " +
-                        "nicht nebeneinander. Passt ein Foto gar nicht, wird es ganz mit unscharfem Rand gezeigt.")
+                        "kommt zweimal hintereinander. Keine schmalen Streifen oder Mini-Kacheln, Serienbilder und zu ähnliche " +
+                        "Fotos kommen nicht in dieselbe Collage. Passt ein Foto gar nicht, wird es ganz mit unscharfem Rand gezeigt.")
                     var smart by remember { mutableStateOf(p.smartCrop) }
                     SwitchRow("Motiverkennung mit lokaler KI", smart) { smart = it; p.smartCrop = it }
                     Hint(

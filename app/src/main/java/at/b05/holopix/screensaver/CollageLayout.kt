@@ -49,8 +49,8 @@ data class ScreenProfile(val widthPx: Int, val heightPx: Int, val density: Float
     val aspect: Double get() = widthPx.toDouble() / heightPx.coerceAtLeast(1)
     val widthDp: Double get() = widthPx / density.toDouble()
     val heightDp: Double get() = heightPx / density.toDouble()
-    /** Fotos je Collage nach Bildschirmfläche: ca. 110 000 dp² pro Foto. */
-    val maxPhotos: Int get() = ((widthDp * heightDp) / 110_000.0).toInt().coerceIn(2, 7)
+    /** Fotos je Collage nach Bildschirmfläche: ca. 130 000 dp² pro Foto (8"-Tablet 4, 10"-Tablet 6). */
+    val maxPhotos: Int get() = ((widthDp * heightDp) / 130_000.0).toInt().coerceIn(2, 6)
     /** Kürzeste Kachelseite, unter der ein Foto zu klein wirkt. */
     val minTileDp: Double get() = if (minOf(widthDp, heightDp) < 480) 140.0 else 170.0
     val maxEdge: Int get() = maxOf(widthPx, heightPx).coerceIn(800, 3840)
@@ -289,9 +289,13 @@ object CollageLayout {
             }
             val short = minOf(t.w, t.h)
             if (short < screen.minTileDp) c += (screen.minTileDp - short) / screen.minTileDp * 2.0 // Briefmarken
+            // Schmale Streifen/zu kleine Kacheln praktisch ausschließen: mind. 1/3 der kurzen Bildschirmseite und 12 % der Fläche
+            val minShort = minOf(screen.widthDp, screen.heightDp) / 3.0
+            if (tiles.size > 1 && (short < minShort || area < total * 0.12))
+                c += 4.0 + (minShort - short).coerceAtLeast(0.0) / minShort * 4.0 + (total * 0.12 - area).coerceAtLeast(0.0) / total * 20.0
         }
         val n = tiles.size
-        if (n > 1 && maxArea / minArea > 4.0) c += (ln(maxArea / minArea) - ln(4.0)) * 0.6        // Gleichgewicht
+        if (n > 1 && maxArea / minArea > 3.0) c += (ln(maxArea / minArea) - ln(3.0)) * 0.8        // Gleichgewicht
         c += if (n == 1) 0.35 else abs(n - preferred) * 0.12
         if (c >= bound) return c // ohnehin schlechter als die bisher beste Anordnung
         if (n > 1 && recent.isNotEmpty()) {

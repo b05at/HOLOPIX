@@ -164,7 +164,7 @@ class CollageEngine(
         picked += IndexedValue(idx, anchor)
         fun tooClose(c: IndexedValue<Photo>): Boolean = picked.any { p ->
             val a = photoTime(p.value.name); val b = photoTime(c.value.name)
-            if (a != null && b != null) abs(java.time.Duration.between(a, b).seconds) < 45
+            if (a != null && b != null) abs(java.time.Duration.between(a, b).seconds) < 90
             else abs(p.index - c.index) < 2
         }
         folder.withIndex()
@@ -246,9 +246,19 @@ class CollageEngine(
         leaves.forEach { shown += it.photo.url }
         if (images.isEmpty()) return@coroutineScope null
 
+        // Zu ähnliche Fotos (Serienbilder, gleiche Szene) nicht gemeinsam zeigen – das Hauptfoto bleibt
+        val prints = ArrayList<Similarity.Print?>()
+        var dropped = false
+        for (l in leaves.sortedBy { if (it.photo.url == anchor.url) 0 else 1 }) {
+            val img = images[l.photo.url] ?: continue
+            val pr = Similarity.of(img.tiny(), img.aspect)
+            if (prints.any { Similarity.tooSimilar(it, pr) }) { images.remove(l.photo.url); dropped = true }
+            else prints += pr
+        }
+
         // 2. Durchgang mit den geladenen Fotos: echte Formate und Gesichter sind jetzt bekannt
         val known = leaves.mapNotNull { l -> images[l.photo.url]?.let { CLeaf(l.photo, it.aspect.toDouble(), it.faces, it.subject) } }
-        if (known.size < leaves.size || known.any { it.faces != null || it.subject != null }) {
+        if (dropped || known.size < leaves.size || known.any { it.faces != null || it.subject != null }) {
             val main = known.firstOrNull { it.photo.url == anchor.url } ?: known.first()
             best = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 CollageLayout.best(main, known.filter { it !== main }, screen, maxOthers = known.size - 1, recent = recent, preferredCount = known.size)

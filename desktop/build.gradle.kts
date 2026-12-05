@@ -14,7 +14,7 @@ val appVersion: String = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank()
 // Plattformneutraler Code der Android-App, der unverändert mitübersetzt wird
 val sharedFiles = listOf(
     "data/Photo.kt", "data/Folders.kt", "data/Http.kt", "data/WeatherApi.kt", "data/PhotoSourceApi.kt",
-    "screensaver/CollageLayout.kt", "screensaver/CollageEngine.kt", "screensaver/Screensaver.kt", "screensaver/Widgets.kt",
+    "screensaver/CollageLayout.kt", "screensaver/Similarity.kt", "screensaver/CollageEngine.kt", "screensaver/Screensaver.kt", "screensaver/Widgets.kt",
     "data/Vision.kt", "display/ScheduleModel.kt", "ui/PinPad.kt", "ui/Theme.kt",
 )
 
