@@ -224,7 +224,7 @@ private fun CollageView(slide: Slide) {
         // Passt die Collage nicht gut (z. B. nur ein einzelnes Hochformatfoto) oder würde der Zuschnitt
         // Gesichter kosten, statt Beschnitt das ganze Foto zeigen – mit weichgezeichnetem Hintergrund
         // statt schwarzer Ränder.
-        val fit = slide.fit || CollageLayout.usesFit(slide.root, screenAspect)
+        val fit = (slide.fit && slide.root is CLeaf) || CollageLayout.showsFit(slide.root, screenAspect)
         var counter = 0
         val order = HashMap<String, Int>()
         slide.root.leaves.forEach { order[it.photo.url] = counter++ }

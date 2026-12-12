@@ -270,7 +270,7 @@ class CollageEngine(
         }
         // Ein einzelnes Foto, bei dem das Zuschneiden Gesichter kosten würde, lieber ganz zeigen
         val single = best as? CLeaf
-        val fit = CollageLayout.usesFit(best, screen.aspect) ||
+        val fit = CollageLayout.showsFit(best, screen.aspect) ||
             (single?.faces != null && CollageLayout.faceCut(single.aspect, screen.aspect, single.faces) > 0.08) ||
             (single?.subject != null && CollageLayout.faceCut(single.aspect, screen.aspect, single.subject) > 0.25)
         synchronized(recentLayouts) { recentLayouts.add(0, CollageLayout.signature(best)); while (recentLayouts.size > 3) recentLayouts.removeAt(recentLayouts.size - 1) }

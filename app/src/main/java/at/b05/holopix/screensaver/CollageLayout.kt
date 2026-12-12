@@ -79,6 +79,9 @@ object CollageLayout {
 
     fun usesFit(root: CNode, screenAspect: Double): Boolean = abs(ln(root.aspect / screenAspect)) > FIT_THRESHOLD
 
+    /** Anzeige mit unscharfem Rand: nur für ein Einzelfoto – eine Collage füllt den Bildschirm immer ganz. */
+    fun showsFit(root: CNode, screenAspect: Double): Boolean = root is CLeaf && usesFit(root, screenAspect)
+
     /** Sichtbarer Anteil (Breite, Höhe) eines Fotos mit Format a in einer Kachel mit Format r beim Füllen. */
     fun visible(a: Double, r: Double): Pair<Double, Double> = if (r >= a) 1.0 to a / r else r / a to 1.0
 
@@ -268,8 +271,9 @@ object CollageLayout {
     fun cost(node: CNode, screen: ScreenProfile, preferred: Int, recent: List<String> = emptyList(), bound: Double = Double.MAX_VALUE): Double {
         val tiles = tiles(node, screen.widthDp, screen.heightDp)
         val total = screen.widthDp * screen.heightDp
+        // Unscharfe Ränder nur bei einem Einzelfoto – Collagen mit Rändern praktisch ausschließen
         val fit = usesFit(node, screen.aspect)
-        var c = if (fit) 0.5 else 0.0
+        var c = if (fit) (if (tiles.size > 1) 20.0 else 0.5) else 0.0
         var minArea = Double.MAX_VALUE
         var maxArea = 0.0
         for (t in tiles) {
